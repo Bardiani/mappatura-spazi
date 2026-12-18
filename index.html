@@ -50,93 +50,201 @@
 
   <!-- Main Content -->
   <div id="main-content" class="hidden">
-    <!-- Current Agency -->
-    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex justify-between items-center">
+    <!-- Header Agenzia + Azioni -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex flex-col md:flex-row justify-between items-center gap-3">
       <div>
         <span class="text-sm text-blue-700">Agenzia:</span>
         <strong id="currentAgencyName" class="text-lg text-blue-900 ml-2"></strong>
         <span id="saveStatus" class="ml-3 text-xs"></span>
       </div>
-      <button id="logoutBtn" class="text-sm text-blue-600 hover:text-blue-800 underline">Esci</button>
+      <div class="flex gap-2">
+        <button id="registraBtn" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-save"></i> REGISTRA
+        </button>
+        <button id="logoutBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-sign-out-alt"></i> ESCI
+        </button>
+      </div>
     </div>
 
-    <!-- Dashboard Pannello di Controllo -->
-    <div class="bg-white rounded-xl shadow-md p-4 mb-6">
-      <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-        <i class="fas fa-chart-line text-blue-600"></i> Pannello di Controllo
-      </h2>
-      
-      <!-- Avanzamento per Insegna -->
-      <div class="mb-6">
-        <h3 class="font-medium text-gray-700 mb-2">Avanzamento per Insegna</h3>
+    <!-- Tabs -->
+    <div class="mb-4 border-b border-gray-200">
+      <nav class="flex gap-1 -mb-px flex-wrap">
+        <button class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600" data-tab="mappatura">Mappatura</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="filtri">Filtri</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="avanzamento">Avanzamento</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="spazio">Cruscotto Spazio</button>
+      </nav>
+    </div>
+
+    <!-- TAB: Mappatura -->
+    <div id="tab-mappatura" class="tab-content">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Punti Vendita</div>
+          <div id="summary-pos" class="text-2xl font-bold text-blue-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Ganci Cellularline</div>
+          <div id="summary-ganci-cl" class="text-2xl font-bold text-green-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Ganci Competitors</div>
+          <div id="summary-ganci-comp" class="text-2xl font-bold text-orange-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Metri Cellularline</div>
+          <div id="summary-metri-cl" class="text-2xl font-bold text-green-600">0.0</div>
+        </div>
+      </div>
+
+      <!-- Search + Export -->
+      <div class="bg-white rounded-xl shadow-md p-4 mb-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="flex-1 w-full">
+          <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="flex gap-2">
+          <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+            <i class="fas fa-download"></i> Esporta
+          </button>
+          <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg">
+            <i class="fas fa-sync"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm">
+        <strong>Check Totali:</strong> I totali si calcolano automaticamente. Inserisci la <em>Situazione Attuale</em> per il confronto. 
+        Le celle gialle indicano modifiche rispetto alla visita precedente. Δ% mostra la variazione vs ultima rilevazione.
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-xl shadow-md overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="min-w-full text-sm border">
-            <thead class="bg-gray-100">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-100 sticky-header">
               <tr>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Cod.</th>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Destinatario</th>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Località / Prov.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Ganci CL</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Ganci Comp.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Ganci<br><span class="text-xs font-normal">(calc.)</span></th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Ganci</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Ganci Attuali</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Metri CL</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Metri Comp.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Metri<br><span class="text-xs font-normal">(calc.)</span></th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Metri</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Metri Attuali</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Check</th>
+              </tr>
+            </thead>
+            <tbody id="posTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Filtri -->
+    <div id="tab-filtri" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Insegna</label>
+            <select id="filterInsegna" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Catena</label>
+            <select id="filterCatena" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Collaboratore</label>
+            <select id="filterCollaboratore" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Sell Out Specialist</label>
+            <select id="filterSellout" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+        </div>
+        <button id="resetFilters" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">Reset filtri</button>
+        <div id="filterInfo" class="text-xs text-gray-500 mt-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Avanzamento -->
+    <div id="tab-avanzamento" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <h2 class="text-lg font-semibold mb-3">Avanzamento Rilevazioni</h2>
+        <div class="mb-6">
+          <h3 class="font-medium text-gray-700 mb-2">Per Insegna</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border">
+              <thead class="bg-gray-100"><tr>
                 <th class="px-3 py-2 text-left">Insegna</th>
                 <th class="px-3 py-2 text-center">PDV Totali</th>
                 <th class="px-3 py-2 text-center">Rilevati</th>
                 <th class="px-3 py-2 text-center">Da rilevare</th>
                 <th class="px-3 py-2 text-center">%</th>
                 <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
-              </tr>
-            </thead>
-            <tbody id="progressInsegna"></tbody>
-          </table>
+              </tr></thead>
+              <tbody id="progressInsegna"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-
-      <!-- Cruscotto SPAZIO -->
-      <div>
-        <h3 class="font-medium text-gray-700 mb-2">Cruscotto SPAZIO (totali rilevati)</h3>
-        <div class="mt-4">
-          <h3 class="font-medium text-gray-700 mb-2">Avanzamento per Collaboratore</h3>
-          <div class="overflow-x-auto mb-4">
+        <div class="mb-6">
+          <h3 class="font-medium text-gray-700 mb-2">Per Collaboratore</h3>
+          <div class="overflow-x-auto">
             <table class="min-w-full text-sm border">
-              <thead class="bg-gray-100">
-                <tr>
-                  <th class="px-3 py-2 text-left">Collaboratore</th>
-                  <th class="px-3 py-2 text-center">PDV Totali</th>
-                  <th class="px-3 py-2 text-center">Rilevati</th>
-                  <th class="px-3 py-2 text-center">Da rilevare</th>
-                  <th class="px-3 py-2 text-center">%</th>
-                  <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
-                </tr>
-              </thead>
+              <thead class="bg-gray-100"><tr>
+                <th class="px-3 py-2 text-left">Collaboratore</th>
+                <th class="px-3 py-2 text-center">PDV Totali</th>
+                <th class="px-3 py-2 text-center">Rilevati</th>
+                <th class="px-3 py-2 text-center">Da rilevare</th>
+                <th class="px-3 py-2 text-center">%</th>
+                <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
+              </tr></thead>
               <tbody id="progressCollaboratore"></tbody>
             </table>
           </div>
-          <h3 class="font-medium text-gray-700 mb-2">Avanzamento per Sell Out Specialist</h3>
+        </div>
+        <div>
+          <h3 class="font-medium text-gray-700 mb-2">Per Sell Out Specialist</h3>
           <div class="overflow-x-auto">
             <table class="min-w-full text-sm border">
-              <thead class="bg-gray-100">
-                <tr>
-                  <th class="px-3 py-2 text-left">Sell Out Specialist</th>
-                  <th class="px-3 py-2 text-center">PDV Totali</th>
-                  <th class="px-3 py-2 text-center">Rilevati</th>
-                  <th class="px-3 py-2 text-center">Da rilevare</th>
-                  <th class="px-3 py-2 text-center">%</th>
-                  <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
-                </tr>
-              </thead>
+              <thead class="bg-gray-100"><tr>
+                <th class="px-3 py-2 text-left">Sell Out Specialist</th>
+                <th class="px-3 py-2 text-center">PDV Totali</th>
+                <th class="px-3 py-2 text-center">Rilevati</th>
+                <th class="px-3 py-2 text-center">Da rilevare</th>
+                <th class="px-3 py-2 text-center">%</th>
+                <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
+              </tr></thead>
               <tbody id="progressSellout"></tbody>
             </table>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- TAB: Cruscotto Spazio -->
+    <div id="tab-spazio" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <h2 class="text-lg font-semibold mb-3">Cruscotto SPAZIO (totali rilevati)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <h4 class="text-sm font-medium text-gray-600 mb-1">Per Insegna</h4>
             <div class="overflow-x-auto">
               <table class="min-w-full text-sm border">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th class="px-2 py-1 text-left">Insegna</th>
-                    <th class="px-2 py-1 text-center">Ganci Tot.</th>
-                    <th class="px-2 py-1 text-center">Metri Tot.</th>
-                  </tr>
-                </thead>
+                <thead class="bg-gray-50"><tr>
+                  <th class="px-2 py-1 text-left">Insegna</th>
+                  <th class="px-2 py-1 text-center">Ganci Tot.</th>
+                  <th class="px-2 py-1 text-center">Metri Tot.</th>
+                </tr></thead>
                 <tbody id="spazioInsegna"></tbody>
+                <tfoot id="spazioInsegnaTot" class="bg-gray-100 font-semibold"></tfoot>
               </table>
             </div>
           </div>
@@ -144,125 +252,20 @@
             <h4 class="text-sm font-medium text-gray-600 mb-1">Per Catena</h4>
             <div class="overflow-x-auto">
               <table class="min-w-full text-sm border">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th class="px-2 py-1 text-left">Catena</th>
-                    <th class="px-2 py-1 text-center">Ganci Tot.</th>
-                    <th class="px-2 py-1 text-center">Metri Tot.</th>
-                  </tr>
-                </thead>
+                <thead class="bg-gray-50"><tr>
+                  <th class="px-2 py-1 text-left">Catena</th>
+                  <th class="px-2 py-1 text-center">Ganci Tot.</th>
+                  <th class="px-2 py-1 text-center">Metri Tot.</th>
+                </tr></thead>
                 <tbody id="spazioCatena"></tbody>
+                <tfoot id="spazioCatenaTot" class="bg-gray-100 font-semibold"></tfoot>
               </table>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white rounded-lg shadow p-4">
-        <div class="text-sm text-gray-500">Punti Vendita</div>
-        <div id="summary-pos" class="text-2xl font-bold text-blue-600">0</div>
-      </div>
-      <div class="bg-white rounded-lg shadow p-4">
-        <div class="text-sm text-gray-500">Ganci Cellularline</div>
-        <div id="summary-ganci-cl" class="text-2xl font-bold text-green-600">0</div>
-      </div>
-      <div class="bg-white rounded-lg shadow p-4">
-        <div class="text-sm text-gray-500">Ganci Competitors</div>
-        <div id="summary-ganci-comp" class="text-2xl font-bold text-orange-600">0</div>
-      </div>
-      <div class="bg-white rounded-lg shadow p-4">
-        <div class="text-sm text-gray-500">Metri Cellularline</div>
-        <div id="summary-metri-cl" class="text-2xl font-bold text-green-600">0.0</div>
-      </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="bg-white rounded-xl shadow-md p-4 mb-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Insegna</label>
-          <select id="filterInsegna" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option value="">Tutti</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Catena</label>
-          <select id="filterCatena" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option value="">Tutti</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Collaboratore</label>
-          <select id="filterCollaboratore" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option value="">Tutti</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Sell Out Specialist</label>
-          <select id="filterSellout" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option value="">Tutti</option>
-          </select>
-        </div>
-      </div>
-      <div class="flex flex-col md:flex-row gap-3 items-center">
-        <div class="flex-1 w-full">
-          <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
-        </div>
-        <div class="flex gap-2">
-          <button id="resetFilters" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">
-            Reset filtri
-          </button>
-          <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
-            <i class="fas fa-download"></i> Esporta
-          </button>
-          <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">
-            <i class="fas fa-sync"></i>
-          </button>
-        </div>
-      </div>
-      <div id="filterInfo" class="text-xs text-gray-500 mt-2"></div>
-    </div>
-
-    <!-- Legend -->
-    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm">
-      <strong>Check Totali:</strong> I totali (Ganci e Metri) si calcolano automaticamente come somma Cellularline + Competitors. 
-      Inserisci la <em>Situazione Attuale</em> per confrontare: se diversa, appare un warning giallo. 
-      I dati sono salvati sul server e visibili a tutti i collaboratori della tua agenzia.
-    </div>
-
-    <!-- Table -->
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-          <thead class="bg-gray-100 sticky-header">
-            <tr>
-              <th class="px-3 py-3 text-left font-semibold text-gray-700">Cod.</th>
-              <th class="px-3 py-3 text-left font-semibold text-gray-700">Destinatario</th>
-              <th class="px-3 py-3 text-left font-semibold text-gray-700">Località / Prov.</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Ganci CL</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Ganci Comp.</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Ganci<br><span class="text-xs font-normal">(calc.)</span></th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Ganci</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Ganci Attuali</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Metri CL</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Metri Comp.</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Metri<br><span class="text-xs font-normal">(calc.)</span></th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Metri</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Metri Attuali</th>
-              <th class="px-3 py-3 text-center font-semibold text-gray-700">Check</th>
-            </tr>
-          </thead>
-          <tbody id="posTableBody" class="divide-y divide-gray-100">
-          </tbody>
-        </table>
-      </div>
-    </div>
   </div>
-</div>
-
 <script>
 let currentAgency = null;
 let currentPin = '';
@@ -270,7 +273,46 @@ let posList = [];
 let posData = {};
 let saveTimeout = null;
 
-async function init() {
+async 
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('border-blue-600', 'text-blue-600');
+      b.classList.add('text-gray-500');
+    });
+    btn.classList.add('border-blue-600', 'text-blue-600');
+    btn.classList.remove('text-gray-500');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    if (tab === 'avanzamento' || tab === 'spazio') updateDashboard();
+  });
+});
+
+// REGISTRA button (manual save confirmation)
+document.getElementById('registraBtn').addEventListener('click', async () => {
+  document.getElementById('saveStatus').textContent = 'Registrazione in corso...';
+  document.getElementById('saveStatus').className = 'ml-3 text-xs text-yellow-600';
+  // Force a full save of all current data
+  try {
+    const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: currentPin, data: posData })
+    });
+    if (resp.ok) {
+      document.getElementById('saveStatus').textContent = 'Registrato ✓';
+      document.getElementById('saveStatus').className = 'ml-3 text-xs text-green-600';
+      setTimeout(() => { document.getElementById('saveStatus').textContent = ''; }, 3000);
+    }
+  } catch (e) {
+    document.getElementById('saveStatus').textContent = 'Errore';
+    document.getElementById('saveStatus').className = 'ml-3 text-xs text-red-600';
+  }
+});
+
+function init() {
   try {
     const resp = await fetch('/api/agencies-names');
     const names = await resp.json();
@@ -484,15 +526,21 @@ function updateDashboard() {
 
   const siBody = document.getElementById('spazioInsegna');
   siBody.innerHTML = '';
+  let totG = 0, totM = 0;
   Object.entries(spazioIns).sort((a,b)=>b[1].ganci-a[1].ganci).forEach(([k,v]) => {
     siBody.innerHTML += `<tr class="border-t"><td class="px-2 py-1">${k}</td><td class="px-2 py-1 text-center">${v.ganci}</td><td class="px-2 py-1 text-center">${v.metri.toFixed(1)}</td></tr>`;
+    totG += v.ganci; totM += v.metri;
   });
+  document.getElementById('spazioInsegnaTot').innerHTML = `<tr><td class="px-2 py-1">TOTALE</td><td class="px-2 py-1 text-center">${totG}</td><td class="px-2 py-1 text-center">${totM.toFixed(1)}</td></tr>`;
 
   const scBody = document.getElementById('spazioCatena');
   scBody.innerHTML = '';
+  let totGc = 0, totMc = 0;
   Object.entries(spazioCat).sort((a,b)=>b[1].ganci-a[1].ganci).forEach(([k,v]) => {
     scBody.innerHTML += `<tr class="border-t"><td class="px-2 py-1">${k}</td><td class="px-2 py-1 text-center">${v.ganci}</td><td class="px-2 py-1 text-center">${v.metri.toFixed(1)}</td></tr>`;
+    totGc += v.ganci; totMc += v.metri;
   });
+  document.getElementById('spazioCatenaTot').innerHTML = `<tr><td class="px-2 py-1">TOTALE</td><td class="px-2 py-1 text-center">${totGc}</td><td class="px-2 py-1 text-center">${totMc.toFixed(1)}</td></tr>`;
 
   // Collaboratore progress + spazio
   const progCollab = {}, spazioCollab = {};
