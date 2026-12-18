@@ -128,6 +128,7 @@ def api_get_data(agency):
             'metri_comp': row['metri_comp'],
             'ganci_attuali': row['ganci_attuali'],
             'metri_attuali': row['metri_attuali'],
+            'updated_at': row['updated_at'],
         }
     return jsonify(data)
 
