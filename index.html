@@ -31,9 +31,9 @@
     <div class="space-y-4">
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Nome Agenzia</label>
-        <input type="text" id="agencyInput" list="agenciesList" placeholder="Inizia a scrivere il nome..." 
-               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
-        <datalist id="agenciesList"></datalist>
+        <select id="agencyInput" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+          <option value="">-- Seleziona Agenzia --</option>
+        </select>
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">PIN di accesso</label>
@@ -316,11 +316,12 @@ function init() {
   try {
     const resp = await fetch('/api/agencies-names');
     const names = await resp.json();
-    const datalist = document.getElementById('agenciesList');
+    const sel = document.getElementById('agencyInput');
     names.forEach(name => {
       const opt = document.createElement('option');
       opt.value = name;
-      datalist.appendChild(opt);
+      opt.textContent = name;
+      sel.appendChild(opt);
     });
   } catch (e) {
     console.error(e);
