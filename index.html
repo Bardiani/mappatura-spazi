@@ -582,6 +582,44 @@ function updateDashboard() {
     totGc += v.ganci; totMc += v.metri;
   });
   document.getElementById('spazioCatenaTot').innerHTML = `<tr><td class="px-2 py-1">TOTALE</td><td class="px-2 py-1 text-center">${totGc}</td><td class="px-2 py-1 text-center">${totMc.toFixed(1)}</td></tr>`;
+  // Share Cellularline vs Competition per Insegna
+  const shareIns = {};
+  posList.forEach(p => {
+    const d = posData[p.code] || {};
+    const gcl = parseFloat(d.ganci_cl) || 0;
+    const gc = parseFloat(d.ganci_comp) || 0;
+    const mcl = parseFloat(d.metri_cl) || 0;
+    const mc = parseFloat(d.metri_comp) || 0;
+    if (gcl || gc || mcl || mc) {
+      const ins = (p.insegna || 'N/D').trim();
+      if (!shareIns[ins]) shareIns[ins] = { gcl: 0, gc: 0, mcl: 0, mc: 0 };
+      shareIns[ins].gcl += gcl;
+      shareIns[ins].gc += gc;
+      shareIns[ins].mcl += mcl;
+      shareIns[ins].mc += mc;
+    }
+  });
+
+  const shareBody = document.getElementById('shareInsegna');
+  if (shareBody) {
+    shareBody.innerHTML = '';
+    Object.entries(shareIns).sort((a,b) => a[0].localeCompare(b[0])).forEach(([ins, s]) => {
+      const totG = s.gcl + s.gc;
+      const totM = s.mcl + s.mc;
+      const shareGcl = totG ? Math.round(s.gcl / totG * 100) : 0;
+      const shareGc = 100 - shareGcl;
+      const shareMcl = totM ? Math.round(s.mcl / totM * 100) : 0;
+      const shareMc = 100 - shareMcl;
+      shareBody.innerHTML += `<tr class="border-t">
+        <td class="px-3 py-1">${ins}</td>
+        <td class="px-3 py-1 text-center text-green-700 font-medium">${shareGcl}%</td>
+        <td class="px-3 py-1 text-center text-orange-600">${shareGc}%</td>
+        <td class="px-3 py-1 text-center text-green-700 font-medium">${shareMcl}%</td>
+        <td class="px-3 py-1 text-center text-orange-600">${shareMc}%</td>
+      </tr>`;
+    });
+  }
+
 
   // Collaboratore progress + spazio
   const progCollab = {}, spazioCollab = {};
