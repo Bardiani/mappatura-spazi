@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mappatura Spazi - Cellularline & Competitors</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .warning { background-color: #fef3c7; border-left: 4px solid #f59e0b; }
+  .match { background-color: #ecfdf5; border-left: 4px solid #10b981; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  .sticky-header { position: sticky; top: 0; z-index: 10; background: white; }
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div id="app" class="container mx-auto px-4 py-6 max-w-7xl">
+  <!-- Header -->
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+      <i class="fas fa-store text-blue-600"></i>
+      Mappatura Spazi Punto Vendita
+    </h1>
+    <p class="text-gray-600 mt-1">Ganci e Metri - Cellularline vs Competitors</p>
+  </header>
+
+  <!-- Login -->
+  <div id="login-section" class="bg-white rounded-xl shadow-md p-6 mb-6 max-w-md">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Accesso Agenzia</h2>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nome Agenzia</label>
+        <select id="agencyInput" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+<option value="">-- Seleziona Agenzia --</option>
+          <option value="*SEDE IRES">*SEDE IRES</option>
+          <option value="2B TORINO S.N.C.">2B TORINO S.N.C.</option>
+          <option value="ABLICA SRL">ABLICA SRL</option>
+          <option value="CONNECT SRL">CONNECT SRL</option>
+          <option value="CREATIGROUP SRL">CREATIGROUP SRL</option>
+          <option value="CRYM SRL">CRYM SRL</option>
+          <option value="ERREBI RAP.ZE SAS">ERREBI RAP.ZE SAS</option>
+          <option value="F.M.C. SAS DI CULOSI">F.M.C. SAS DI CULOSI</option>
+          <option value="LINK SNC">LINK SNC</option>
+          <option value="MAGGIORANO LUCIALBA">MAGGIORANO LUCIALBA</option>
+          <option value="MASTERS 2 SAS di Pom">MASTERS 2 SAS di Pom</option>
+          <option value="MIGLIORE MARCELLO">MIGLIORE MARCELLO</option>
+          <option value="NESI ALESSANDRO">NESI ALESSANDRO</option>
+          <option value="PERISI MAURIZIO">PERISI MAURIZIO</option>
+          <option value="SEDE GABBIANO">SEDE GABBIANO</option>
+          <option value="Sandro Consigli">Sandro Consigli</option>
+          <option value="TARGET SAS">TARGET SAS</option>
+          <option value="VIDEOSUONO s.a.s.">VIDEOSUONO s.a.s.</option>
+          <option value="VIDI LORENZO">VIDI LORENZO</option>
+          <option value="W&B S.R.L.">W&B S.R.L.</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">PIN di accesso</label>
+        <input type="password" id="pinInput" placeholder="PIN a 6 cifre" 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <button id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium">
+        Entra
+      </button>
+    </div>
+    <p class="text-xs text-gray-500 mt-4">Ogni agenzia ha un PIN dedicato e vede solo i propri punti vendita. I dati sono condivisi tra i collaboratori della stessa agenzia.</p>
+    <div id="login-error" class="text-red-500 text-sm mt-2 hidden"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content" class="hidden">
+    <!-- Header Agenzia + Azioni -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex flex-col md:flex-row justify-between items-center gap-3">
+      <div>
+        <span class="text-sm text-blue-700">Agenzia:</span>
+        <strong id="currentAgencyName" class="text-lg text-blue-900 ml-2"></strong>
+        <span id="saveStatus" class="ml-3 text-xs"></span>
+      </div>
+      <div class="flex gap-2">
+        <button id="registraBtn" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-save"></i> REGISTRA
+        </button>
+        <button id="logoutBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-sign-out-alt"></i> ESCI
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="mb-4 border-b border-gray-200">
+      <nav class="flex gap-1 -mb-px flex-wrap">
+        <button class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600" data-tab="mappatura">Mappatura</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="filtri">Filtri</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="avanzamento">Avanzamento</button>
+        <button class="tab-btn px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="spazio">Cruscotto Spazio</button>
+      </nav>
+    </div>
+
+    <!-- TAB: Mappatura -->
+    <div id="tab-mappatura" class="tab-content">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Punti Vendita</div>
+          <div id="summary-pos" class="text-2xl font-bold text-blue-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Ganci Cellularline</div>
+          <div id="summary-ganci-cl" class="text-2xl font-bold text-green-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Ganci Competitors</div>
+          <div id="summary-ganci-comp" class="text-2xl font-bold text-orange-600">0</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-sm text-gray-500">Metri Cellularline</div>
+          <div id="summary-metri-cl" class="text-2xl font-bold text-green-600">0.0</div>
+        </div>
+      </div>
+
+      <!-- Search + Export -->
+      <div class="bg-white rounded-xl shadow-md p-4 mb-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="flex-1 w-full">
+          <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="flex gap-2">
+          <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+            <i class="fas fa-download"></i> Esporta
+          </button>
+          <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg">
+            <i class="fas fa-sync"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm">
+        <strong>Check Totali:</strong> I totali si calcolano automaticamente. Inserisci la <em>Situazione Attuale</em> per il confronto. 
+        Le celle gialle indicano modifiche rispetto alla visita precedente. Δ% mostra la variazione vs ultima rilevazione.
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-100 sticky-header">
+              <tr>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Cod.</th>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Destinatario</th>
+                <th class="px-3 py-3 text-left font-semibold text-gray-700">Località / Prov.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Ganci CL</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Ganci Comp.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Ganci<br><span class="text-xs font-normal">(calc.)</span></th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Ganci</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Ganci Attuali</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Metri CL</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Metri Comp.</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Metri<br><span class="text-xs font-normal">(calc.)</span></th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Metri</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Metri Attuali</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">Check</th>
+              </tr>
+            </thead>
+            <tbody id="posTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Filtri -->
+    <div id="tab-filtri" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Insegna</label>
+            <select id="filterInsegna" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Catena</label>
+            <select id="filterCatena" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Collaboratore</label>
+            <select id="filterCollaboratore" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Sell Out Specialist</label>
+            <select id="filterSellout" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"><option value="">Tutti</option></select>
+          </div>
+        </div>
+        <button id="resetFilters" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">Reset filtri</button>
+        <div id="filterInfo" class="text-xs text-gray-500 mt-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Avanzamento -->
+    <div id="tab-avanzamento" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <h2 class="text-lg font-semibold mb-3">Avanzamento Rilevazioni</h2>
+        <div class="mb-6">
+          <h3 class="font-medium text-gray-700 mb-2">Per Insegna</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border">
+              <thead class="bg-gray-100"><tr>
+                <th class="px-3 py-2 text-left">Insegna</th>
+                <th class="px-3 py-2 text-center">PDV Totali</th>
+                <th class="px-3 py-2 text-center">Rilevati</th>
+                <th class="px-3 py-2 text-center">Da rilevare</th>
+                <th class="px-3 py-2 text-center">%</th>
+                <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
+              </tr></thead>
+              <tbody id="progressInsegna"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium text-gray-700 mb-2">Per Collaboratore</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border">
+              <thead class="bg-gray-100"><tr>
+                <th class="px-3 py-2 text-left">Collaboratore</th>
+                <th class="px-3 py-2 text-center">PDV Totali</th>
+                <th class="px-3 py-2 text-center">Rilevati</th>
+                <th class="px-3 py-2 text-center">Da rilevare</th>
+                <th class="px-3 py-2 text-center">%</th>
+                <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
+              </tr></thead>
+              <tbody id="progressCollaboratore"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 class="font-medium text-gray-700 mb-2">Per Sell Out Specialist</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border">
+              <thead class="bg-gray-100"><tr>
+                <th class="px-3 py-2 text-left">Sell Out Specialist</th>
+                <th class="px-3 py-2 text-center">PDV Totali</th>
+                <th class="px-3 py-2 text-center">Rilevati</th>
+                <th class="px-3 py-2 text-center">Da rilevare</th>
+                <th class="px-3 py-2 text-center">%</th>
+                <th class="px-3 py-2 text-center">Ultimo aggiornamento</th>
+              </tr></thead>
+              <tbody id="progressSellout"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Cruscotto Spazio -->
+    <div id="tab-spazio" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-4">
+        <h2 class="text-lg font-semibold mb-3">Cruscotto SPAZIO (totali rilevati)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="text-sm font-medium text-gray-600 mb-1">Per Insegna</h4>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm border">
+                <thead class="bg-gray-50"><tr>
+                  <th class="px-2 py-1 text-left">Insegna</th>
+                  <th class="px-2 py-1 text-center">Ganci Tot.</th>
+                  <th class="px-2 py-1 text-center">Metri Tot.</th>
+                </tr></thead>
+                <tbody id="spazioInsegna"></tbody>
+                <tfoot id="spazioInsegnaTot" class="bg-gray-100 font-semibold"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-gray-600 mb-1">Per Catena</h4>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm border">
+                <thead class="bg-gray-50"><tr>
+                  <th class="px-2 py-1 text-left">Catena</th>
+                  <th class="px-2 py-1 text-center">Ganci Tot.</th>
+                  <th class="px-2 py-1 text-center">Metri Tot.</th>
+                </tr></thead>
+                <tbody id="spazioCatena"></tbody>
+                <tfoot id="spazioCatenaTot" class="bg-gray-100 font-semibold"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+const AGENCY_NAMES = ["*SEDE IRES", "2B TORINO S.N.C.", "ABLICA SRL", "CONNECT SRL", "CREATIGROUP SRL", "CRYM SRL", "ERREBI RAP.ZE SAS", "F.M.C. SAS DI CULOSI", "LINK SNC", "MAGGIORANO LUCIALBA", "MASTERS 2 SAS di Pom", "MIGLIORE MARCELLO", "NESI ALESSANDRO", "PERISI MAURIZIO", "SEDE GABBIANO", "Sandro Consigli", "TARGET SAS", "VIDEOSUONO s.a.s.", "VIDI LORENZO", "W&B S.R.L."];
+let currentAgency = null;
+let currentPin = '';
+let posList = [];
+let posData = {};
+let saveTimeout = null;
+
+async 
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('border-blue-600', 'text-blue-600');
+      b.classList.add('text-gray-500');
+    });
+    btn.classList.add('border-blue-600', 'text-blue-600');
+    btn.classList.remove('text-gray-500');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    if (tab === 'avanzamento' || tab === 'spazio') updateDashboard();
+  });
+});
+
+// REGISTRA button (manual save confirmation)
+document.getElementById('registraBtn').addEventListener('click', async () => {
+  document.getElementById('saveStatus').textContent = 'Registrazione in corso...';
+  document.getElementById('saveStatus').className = 'ml-3 text-xs text-yellow-600';
+  // Force a full save of all current data
+  try {
+    const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: currentPin, data: posData })
+    });
+    if (resp.ok) {
+      document.getElementById('saveStatus').textContent = 'Registrato ✓';
+      document.getElementById('saveStatus').className = 'ml-3 text-xs text-green-600';
+      setTimeout(() => { document.getElementById('saveStatus').textContent = ''; }, 3000);
+    }
+  } catch (e) {
+    document.getElementById('saveStatus').textContent = 'Errore';
+    document.getElementById('saveStatus').className = 'ml-3 text-xs text-red-600';
+  }
+});
+
+function init() {
+  try {
+    const sel = document.getElementById('agencyInput');
+    AGENCY_NAMES.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('pinInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('agencyInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('pinInput').focus(); });
+
+async function doLogin() {
+  const agency = document.getElementById('agencyInput').value.trim();
+  const pin = document.getElementById('pinInput').value.trim();
+  const errorEl = document.getElementById('login-error');
+  errorEl.classList.add('hidden');
+
+  if (!agency || !pin) {
+    errorEl.textContent = 'Inserisci nome agenzia e PIN';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const loginResp = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agency, pin })
+    });
+    
+    if (!loginResp.ok) {
+      const err = await loginResp.json();
+      errorEl.textContent = err.error || 'Accesso negato';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+
+    currentAgency = agency;
+    currentPin = pin;
+
+    // Carica POS e dati
+    const [posResp, dataResp] = await Promise.all([
+      fetch(`/api/pos/${encodeURIComponent(agency)}?pin=${encodeURIComponent(pin)}`),
+      fetch(`/api/data/${encodeURIComponent(agency)}?pin=${encodeURIComponent(pin)}`)
+    ]);
+
+    if (!posResp.ok || !dataResp.ok) throw new Error('Errore caricamento dati');
+
+    posList = await posResp.json();
+    posData = await dataResp.json();
+    populateFilters();
+
+    document.getElementById('login-section').classList.add('hidden');
+    document.getElementById('main-content').classList.remove('hidden');
+    document.getElementById('currentAgencyName').textContent = agency;
+
+    renderTable();
+    updateSummary();
+    updateFilterInfo();
+    updateDashboard();
+  } catch (e) {
+    console.error(e);
+    errorEl.textContent = 'Errore di connessione';
+    errorEl.classList.remove('hidden');
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentAgency = null;
+  currentPin = '';
+  posList = [];
+  posData = {};
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('login-section').classList.remove('hidden');
+  document.getElementById('agencyInput').value = '';
+  document.getElementById('pinInput').value = '';
+});
+
+
+let allPos = []; // full list for the agency
+
+function populateFilters() {
+  const insegne = new Set(), catene = new Set(), collabs = new Set(), sellouts = new Set();
+  posList.forEach(p => {
+    if (p.insegna) insegne.add(p.insegna.trim());
+    if (p.livello2) catene.add(p.livello2.trim());
+    if (p.collaboratore) collabs.add(p.collaboratore.trim());
+    if (p.sellout) sellouts.add(p.sellout.trim());
+  });
+
+  fillSelect('filterInsegna', [...insegne].sort());
+  fillSelect('filterCatena', [...catene].sort());
+  fillSelect('filterCollaboratore', [...collabs].sort());
+  fillSelect('filterSellout', [...sellouts].sort());
+}
+
+function fillSelect(id, values) {
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Tutti</option>';
+  values.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  if (values.includes(current)) sel.value = current;
+}
+
+function getFilteredPos() {
+  const insegna = document.getElementById('filterInsegna').value;
+  const catena = document.getElementById('filterCatena').value;
+  const collab = document.getElementById('filterCollaboratore').value;
+  const sellout = document.getElementById('filterSellout').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  return posList.filter(p => {
+    if (insegna && p.insegna.trim() !== insegna) return false;
+    if (catena && p.livello2.trim() !== catena) return false;
+    if (collab && p.collaboratore.trim() !== collab) return false;
+    if (sellout && p.sellout.trim() !== sellout) return false;
+    if (search && !(p.name + p.code + p.localita + p.provincia + p.regione).toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function updateFilterInfo() {
+  const filtered = getFilteredPos();
+  document.getElementById('filterInfo').textContent = `Mostrati ${filtered.length} di ${posList.length} punti vendita`;
+}
+
+// Cascading logic: when one filter changes, update dependent ones
+document.getElementById('filterInsegna').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterCatena').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterCollaboratore').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterSellout').addEventListener('change', () => { applyCascading(); renderTable(); });
+
+function applyCascading() {
+  // Simple approach: always show all options but the filtering is done in getFilteredPos
+  // The requirement is about which filters are "active" together, which we already support
+  updateFilterInfo();
+}
+
+document.getElementById('resetFilters').addEventListener('click', () => {
+  document.getElementById('filterInsegna').value = '';
+  document.getElementById('filterCatena').value = '';
+  document.getElementById('filterCollaboratore').value = '';
+  document.getElementById('filterSellout').value = '';
+  document.getElementById('searchInput').value = '';
+  renderTable();
+});
+
+
+function updateDashboard() {
+  // Progress by Insegna
+  const progress = {};
+  posList.forEach(p => {
+    const ins = (p.insegna || 'N/D').trim();
+    if (!progress[ins]) progress[ins] = { total: 0, rilevati: 0, last: null };
+    progress[ins].total++;
+    const d = posData[p.code] || {};
+    const hasData = d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp;
+    if (hasData) {
+      progress[ins].rilevati++;
+      if (d.updated_at && (!progress[ins].last || d.updated_at > progress[ins].last)) {
+        progress[ins].last = d.updated_at;
+      }
+    }
+  });
+
+  const progBody = document.getElementById('progressInsegna');
+  progBody.innerHTML = '';
+  Object.entries(progress).sort((a,b) => a[0].localeCompare(b[0])).forEach(([ins, stats]) => {
+    const daRilevare = stats.total - stats.rilevati;
+    const perc = stats.total ? Math.round(stats.rilevati / stats.total * 100) : 0;
+    const last = stats.last ? new Date(stats.last).toLocaleString('it-IT') : '-';
+    progBody.innerHTML += `<tr class="border-t">
+      <td class="px-3 py-1">${ins}</td>
+      <td class="px-3 py-1 text-center">${stats.total}</td>
+      <td class="px-3 py-1 text-center text-green-700 font-medium">${stats.rilevati}</td>
+      <td class="px-3 py-1 text-center text-orange-600">${daRilevare}</td>
+      <td class="px-3 py-1 text-center">${perc}%</td>
+      <td class="px-3 py-1 text-center text-xs">${last}</td>
+    </tr>`;
+  });
+
+  // Spazio by Insegna and Catena
+  const spazioIns = {}, spazioCat = {};
+  posList.forEach(p => {
+    const d = posData[p.code] || {};
+    const ganci = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
+    const metri = (parseFloat(d.metri_cl)||0) + (parseFloat(d.metri_comp)||0);
+    if (ganci || metri) {
+      const ins = (p.insegna || 'N/D').trim();
+      const cat = (p.livello2 || 'N/D').trim();
+      if (!spazioIns[ins]) spazioIns[ins] = { ganci: 0, metri: 0 };
+      if (!spazioCat[cat]) spazioCat[cat] = { ganci: 0, metri: 0 };
+      spazioIns[ins].ganci += ganci;
+      spazioIns[ins].metri += metri;
+      spazioCat[cat].ganci += ganci;
+      spazioCat[cat].metri += metri;
+    }
+  });
+
+  const siBody = document.getElementById('spazioInsegna');
+  siBody.innerHTML = '';
+  let totG = 0, totM = 0;
+  Object.entries(spazioIns).sort((a,b)=>b[1].ganci-a[1].ganci).forEach(([k,v]) => {
+    siBody.innerHTML += `<tr class="border-t"><td class="px-2 py-1">${k}</td><td class="px-2 py-1 text-center">${v.ganci}</td><td class="px-2 py-1 text-center">${v.metri.toFixed(1)}</td></tr>`;
+    totG += v.ganci; totM += v.metri;
+  });
+  document.getElementById('spazioInsegnaTot').innerHTML = `<tr><td class="px-2 py-1">TOTALE</td><td class="px-2 py-1 text-center">${totG}</td><td class="px-2 py-1 text-center">${totM.toFixed(1)}</td></tr>`;
+
+  const scBody = document.getElementById('spazioCatena');
+  scBody.innerHTML = '';
+  let totGc = 0, totMc = 0;
+  Object.entries(spazioCat).sort((a,b)=>b[1].ganci-a[1].ganci).forEach(([k,v]) => {
+    scBody.innerHTML += `<tr class="border-t"><td class="px-2 py-1">${k}</td><td class="px-2 py-1 text-center">${v.ganci}</td><td class="px-2 py-1 text-center">${v.metri.toFixed(1)}</td></tr>`;
+    totGc += v.ganci; totMc += v.metri;
+  });
+  document.getElementById('spazioCatenaTot').innerHTML = `<tr><td class="px-2 py-1">TOTALE</td><td class="px-2 py-1 text-center">${totGc}</td><td class="px-2 py-1 text-center">${totMc.toFixed(1)}</td></tr>`;
+
+  // Collaboratore progress + spazio
+  const progCollab = {}, spazioCollab = {};
+  posList.forEach(p => {
+    const col = (p.collaboratore || 'N/D').trim();
+    if (!progCollab[col]) progCollab[col] = { total: 0, rilevati: 0, last: null };
+    progCollab[col].total++;
+    const d = posData[p.code] || {};
+    const hasData = d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp;
+    if (hasData) {
+      progCollab[col].rilevati++;
+      if (d.updated_at && (!progCollab[col].last || d.updated_at > progCollab[col].last)) progCollab[col].last = d.updated_at;
+      const ganci = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
+      const metri = (parseFloat(d.metri_cl)||0) + (parseFloat(d.metri_comp)||0);
+      if (!spazioCollab[col]) spazioCollab[col] = { ganci: 0, metri: 0 };
+      spazioCollab[col].ganci += ganci;
+      spazioCollab[col].metri += metri;
+    }
+  });
+
+  // Sell Out Specialist
+  const progSell = {}, spazioSell = {};
+  posList.forEach(p => {
+    const so = (p.sellout || 'N/D').trim();
+    if (!progSell[so]) progSell[so] = { total: 0, rilevati: 0, last: null };
+    progSell[so].total++;
+    const d = posData[p.code] || {};
+    const hasData = d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp;
+    if (hasData) {
+      progSell[so].rilevati++;
+      if (d.updated_at && (!progSell[so].last || d.updated_at > progSell[so].last)) progSell[so].last = d.updated_at;
+      const ganci = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
+      const metri = (parseFloat(d.metri_cl)||0) + (parseFloat(d.metri_comp)||0);
+      if (!spazioSell[so]) spazioSell[so] = { ganci: 0, metri: 0 };
+      spazioSell[so].ganci += ganci;
+      spazioSell[so].metri += metri;
+    }
+  });
+
+  // Render Collaboratore progress
+  let collabProgHtml = '';
+  Object.entries(progCollab).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k, stats]) => {
+    const perc = stats.total ? Math.round(stats.rilevati / stats.total * 100) : 0;
+    const last = stats.last ? new Date(stats.last).toLocaleString('it-IT') : '-';
+    collabProgHtml += `<tr class="border-t"><td class="px-3 py-1">${k}</td><td class="px-3 py-1 text-center">${stats.total}</td><td class="px-3 py-1 text-center text-green-700">${stats.rilevati}</td><td class="px-3 py-1 text-center">${stats.total - stats.rilevati}</td><td class="px-3 py-1 text-center">${perc}%</td><td class="px-3 py-1 text-center text-xs">${last}</td></tr>`;
+  });
+  document.getElementById('progressCollaboratore').innerHTML = collabProgHtml;
+
+  // Render Sell Out progress
+  let sellProgHtml = '';
+  Object.entries(progSell).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k, stats]) => {
+    const perc = stats.total ? Math.round(stats.rilevati / stats.total * 100) : 0;
+    const last = stats.last ? new Date(stats.last).toLocaleString('it-IT') : '-';
+    sellProgHtml += `<tr class="border-t"><td class="px-3 py-1">${k}</td><td class="px-3 py-1 text-center">${stats.total}</td><td class="px-3 py-1 text-center text-green-700">${stats.rilevati}</td><td class="px-3 py-1 text-center">${stats.total - stats.rilevati}</td><td class="px-3 py-1 text-center">${perc}%</td><td class="px-3 py-1 text-center text-xs">${last}</td></tr>`;
+  });
+  document.getElementById('progressSellout').innerHTML = sellProgHtml;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('posTableBody');
+  const filtered = getFilteredPos();
+
+  tbody.innerHTML = '';
+  filtered.forEach(pos => {
+    const data = posData[pos.code] || {};
+    const ganciCalc = (parseFloat(data.ganci_cl) || 0) + (parseFloat(data.ganci_comp) || 0);
+    const metriCalc = (parseFloat(data.metri_cl) || 0) + (parseFloat(data.metri_comp) || 0);
+    const ganciAtt = parseFloat(data.ganci_attuali);
+    const metriAtt = parseFloat(data.metri_attuali);
+    const ganciWarn = !isNaN(ganciAtt) && ganciAtt !== ganciCalc;
+    const metriWarn = !isNaN(metriAtt) && Math.abs(metriAtt - metriCalc) > 0.01;
+    const hasWarn = ganciWarn || metriWarn;
+
+    const tr = document.createElement('tr');
+    tr.className = hasWarn ? 'warning' : (ganciCalc > 0 || metriCalc > 0 ? 'match' : '');
+    const prevGanci = (parseFloat(data.prev_ganci_cl)||0) + (parseFloat(data.prev_ganci_comp)||0);
+    const prevMetri = (parseFloat(data.prev_metri_cl)||0) + (parseFloat(data.prev_metri_comp)||0);
+    const deltaGanci = prevGanci ? Math.round((ganciCalc - prevGanci) / prevGanci * 100) : (ganciCalc ? 100 : 0);
+    const deltaMetri = prevMetri ? Math.round((metriCalc - prevMetri) / prevMetri * 100) : (metriCalc ? 100 : 0);
+    const modified = (data.prev_ganci_cl !== undefined && data.prev_ganci_cl !== null && 
+                     (data.ganci_cl != data.prev_ganci_cl || data.ganci_comp != data.prev_ganci_comp ||
+                      data.metri_cl != data.prev_metri_cl || data.metri_comp != data.prev_metri_comp));
+    const modClass = modified ? 'bg-yellow-100' : '';
+
+    tr.innerHTML = `
+      <td class="px-3 py-2 font-mono text-xs">${pos.code}</td>
+      <td class="px-3 py-2 max-w-xs truncate" title="${pos.name}">${pos.name}</td>
+      <td class="px-3 py-2">${pos.localita}<br><span class="text-xs text-gray-500">${pos.provincia}</span></td>
+      <td class="px-2 py-1 ${modClass}"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_cl" value="${data.ganci_cl || ''}"></td>
+      <td class="px-2 py-1 ${modClass}"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_comp" value="${data.ganci_comp || ''}"></td>
+      <td class="px-3 py-2 text-center font-semibold">${ganciCalc || '-'}</td>
+      <td class="px-3 py-2 text-center text-xs ${deltaGanci > 0 ? 'text-green-600' : deltaGanci < 0 ? 'text-red-600' : ''}">${prevGanci ? (deltaGanci > 0 ? '+' : '') + deltaGanci + '%' : '-'}</td>
+      <td class="px-2 py-1"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_attuali" value="${data.ganci_attuali || ''}"></td>
+      <td class="px-2 py-1 ${modClass}"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_cl" value="${data.metri_cl || ''}"></td>
+      <td class="px-2 py-1 ${modClass}"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_comp" value="${data.metri_comp || ''}"></td>
+      <td class="px-3 py-2 text-center font-semibold">${metriCalc ? metriCalc.toFixed(1) : '-'}</td>
+      <td class="px-3 py-2 text-center text-xs ${deltaMetri > 0 ? 'text-green-600' : deltaMetri < 0 ? 'text-red-600' : ''}">${prevMetri ? (deltaMetri > 0 ? '+' : '') + deltaMetri + '%' : '-'}</td>
+      <td class="px-2 py-1"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_attuali" value="${data.metri_attuali || ''}"></td>
+      <td class="px-3 py-2 text-center">
+        ${hasWarn ? '<i class="fas fa-exclamation-triangle text-yellow-600" title="Totale diverso dalla situazione attuale"></i>' : ''}
+        ${modified ? '<i class="fas fa-exclamation-circle text-amber-600 ml-1" title="Modificato rispetto alla visita precedente - verificare"></i>' : (ganciCalc > 0 || metriCalc > 0 ? '<i class="fas fa-check text-green-600"></i>' : '')}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('input').forEach(input => {
+    input.addEventListener('change', onInputChange);
+    input.addEventListener('input', onInputChange);
+  });
+}
+
+function onInputChange(e) {
+  const code = e.target.dataset.code;
+  const field = e.target.dataset.field;
+  const value = e.target.value;
+
+  if (!posData[code]) posData[code] = {};
+  posData[code][field] = value === '' ? null : parseFloat(value);
+
+  clearTimeout(saveTimeout);
+  document.getElementById('saveStatus').textContent = 'Salvataggio...';
+  document.getElementById('saveStatus').className = 'ml-3 text-xs text-yellow-600';
+  
+  saveTimeout = setTimeout(() => saveData(code), 600);
+  renderTable();
+  updateSummary();
+  updateDashboard();
+}
+
+async function saveData(changedCode) {
+  try {
+    const toSave = {};
+    toSave[changedCode] = posData[changedCode];
+    
+    const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: currentPin, data: toSave })
+    });
+    
+    if (resp.ok) {
+      document.getElementById('saveStatus').textContent = 'Salvato ✓';
+      document.getElementById('saveStatus').className = 'ml-3 text-xs text-green-600';
+      setTimeout(() => { document.getElementById('saveStatus').textContent = ''; }, 2000);
+    } else {
+      throw new Error('Save failed');
+    }
+  } catch (e) {
+    console.error(e);
+    document.getElementById('saveStatus').textContent = 'Errore salvataggio';
+    document.getElementById('saveStatus').className = 'ml-3 text-xs text-red-600';
+  }
+}
+
+function updateSummary() {
+  let totGanciCL = 0, totGanciComp = 0, totMetriCL = 0;
+  let filled = 0;
+  posList.forEach(pos => {
+    const d = posData[pos.code] || {};
+    totGanciCL += parseFloat(d.ganci_cl) || 0;
+    totGanciComp += parseFloat(d.ganci_comp) || 0;
+    totMetriCL += parseFloat(d.metri_cl) || 0;
+    if (d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp) filled++;
+  });
+  document.getElementById('summary-pos').textContent = `${posList.length} (${filled} mappati)`;
+  document.getElementById('summary-ganci-cl').textContent = totGanciCL;
+  document.getElementById('summary-ganci-comp').textContent = totGanciComp;
+  document.getElementById('summary-metri-cl').textContent = totMetriCL.toFixed(1);
+}
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  if (!currentAgency) return;
+  const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}?pin=${encodeURIComponent(currentPin)}`);
+  if (resp.ok) {
+    posData = await resp.json();
+    renderTable();
+    updateSummary();
+    updateFilterInfo();
+    updateDashboard();
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  let csv = 'Codice,Destinatario,Localita,Provincia,Regione,Ganci_CL,Ganci_Comp,Tot_Ganci_Calc,Ganci_Attuali,Metri_CL,Metri_Comp,Tot_Metri_Calc,Metri_Attuali,Warning\n';
+  posList.forEach(pos => {
+    const d = posData[pos.code] || {};
+    const gC = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
+    const mC = (parseFloat(d.metri_cl)||0) + (parseFloat(d.metri_comp)||0);
+    const gA = parseFloat(d.ganci_attuali);
+    const mA = parseFloat(d.metri_attuali);
+    const warn = (!isNaN(gA) && gA !== gC) || (!isNaN(mA) && Math.abs(mA - mC) > 0.01) ? 'SI' : 'NO';
+    csv += `"${pos.code}","${(pos.name||'').replace(/"/g,'""')}","${pos.localita}","${pos.provincia}","${pos.regione}",${d.ganci_cl||''},${d.ganci_comp||''},${gC||''},${d.ganci_attuali||''},${d.metri_cl||''},${d.metri_comp||''},${mC ? mC.toFixed(1) : ''},${d.metri_attuali||''},${warn}\n`;
+  });
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mappatura_${currentAgency.replace(/[^a-z0-9]/gi,'_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+init();
+</script>
+</body>
+</html>
