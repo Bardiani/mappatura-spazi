@@ -267,6 +267,7 @@
     </div>
   </div>
 <script>
+const AGENCY_NAMES = ["*SEDE IRES", "2B TORINO S.N.C.", "ABLICA SRL", "CONNECT SRL", "CREATIGROUP SRL", "CRYM SRL", "ERREBI RAP.ZE SAS", "F.M.C. SAS DI CULOSI", "LINK SNC", "MAGGIORANO LUCIALBA", "MASTERS 2 SAS di Pom", "MIGLIORE MARCELLO", "NESI ALESSANDRO", "PERISI MAURIZIO", "SEDE GABBIANO", "Sandro Consigli", "TARGET SAS", "VIDEOSUONO s.a.s.", "VIDI LORENZO", "W&B S.R.L."];
 let currentAgency = null;
 let currentPin = '';
 let posList = [];
@@ -314,10 +315,8 @@ document.getElementById('registraBtn').addEventListener('click', async () => {
 
 function init() {
   try {
-    const resp = await fetch('/api/agencies-names');
-    const names = await resp.json();
     const sel = document.getElementById('agencyInput');
-    names.forEach(name => {
+    AGENCY_NAMES.forEach(name => {
       const opt = document.createElement('option');
       opt.value = name;
       opt.textContent = name;
