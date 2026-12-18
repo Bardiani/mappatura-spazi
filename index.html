@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mappatura Spazi - Cellularline & Competitors</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .warning { background-color: #fef3c7; border-left: 4px solid #f59e0b; }
+  .match { background-color: #ecfdf5; border-left: 4px solid #10b981; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  .sticky-header { position: sticky; top: 0; z-index: 10; background: white; }
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div id="app" class="container mx-auto px-4 py-6 max-w-7xl">
+  <!-- Header -->
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+      <i class="fas fa-store text-blue-600"></i>
+      Mappatura Spazi Punto Vendita
+    </h1>
+    <p class="text-gray-600 mt-1">Ganci e Metri - Cellularline vs Competitors</p>
+  </header>
+
+  <!-- Login -->
+  <div id="login-section" class="bg-white rounded-xl shadow-md p-6 mb-6 max-w-md">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Accesso Agenzia</h2>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nome Agenzia</label>
+        <input type="text" id="agencyInput" list="agenciesList" placeholder="Inizia a scrivere il nome..." 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+        <datalist id="agenciesList"></datalist>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">PIN di accesso</label>
+        <input type="password" id="pinInput" placeholder="PIN a 6 cifre" 
+               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <button id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium">
+        Entra
+      </button>
+    </div>
+    <p class="text-xs text-gray-500 mt-4">Ogni agenzia ha un PIN dedicato e vede solo i propri punti vendita. I dati sono condivisi tra i collaboratori della stessa agenzia.</p>
+    <div id="login-error" class="text-red-500 text-sm mt-2 hidden"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content" class="hidden">
+    <!-- Current Agency -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex justify-between items-center">
+      <div>
+        <span class="text-sm text-blue-700">Agenzia:</span>
+        <strong id="currentAgencyName" class="text-lg text-blue-900 ml-2"></strong>
+        <span id="saveStatus" class="ml-3 text-xs"></span>
+      </div>
+      <button id="logoutBtn" class="text-sm text-blue-600 hover:text-blue-800 underline">Esci</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Punti Vendita</div>
+        <div id="summary-pos" class="text-2xl font-bold text-blue-600">0</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Ganci Cellularline</div>
+        <div id="summary-ganci-cl" class="text-2xl font-bold text-green-600">0</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Ganci Competitors</div>
+        <div id="summary-ganci-comp" class="text-2xl font-bold text-orange-600">0</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Metri Cellularline</div>
+        <div id="summary-metri-cl" class="text-2xl font-bold text-green-600">0.0</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-white rounded-xl shadow-md p-4 mb-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div class="flex-1 w-full">
+        <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div class="flex gap-2">
+        <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+          <i class="fas fa-download"></i> Esporta CSV
+        </button>
+        <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg">
+          <i class="fas fa-sync"></i> Aggiorna
+        </button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm">
+      <strong>Check Totali:</strong> I totali (Ganci e Metri) si calcolano automaticamente come somma Cellularline + Competitors. 
+      Inserisci la <em>Situazione Attuale</em> per confrontare: se diversa, appare un warning giallo. 
+      I dati sono salvati sul server e visibili a tutti i collaboratori della tua agenzia.
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+          <thead class="bg-gray-100 sticky-header">
+            <tr>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Cod.</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Destinatario</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Località / Prov.</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Ganci CL</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Ganci Comp.</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Ganci<br><span class="text-xs font-normal">(calc.)</span></th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700">Ganci Attuali</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-green-50">Metri CL</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700 bg-orange-50">Metri Comp.</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Metri<br><span class="text-xs font-normal">(calc.)</span></th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700">Metri Attuali</th>
+              <th class="px-3 py-3 text-center font-semibold text-gray-700">Check</th>
+            </tr>
+          </thead>
+          <tbody id="posTableBody" class="divide-y divide-gray-100">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentAgency = null;
+let currentPin = '';
+let posList = [];
+let posData = {};
+let saveTimeout = null;
+
+async function init() {
+  try {
+    const resp = await fetch('/api/agencies-names');
+    const names = await resp.json();
+    const datalist = document.getElementById('agenciesList');
+    names.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      datalist.appendChild(opt);
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('pinInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('agencyInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('pinInput').focus(); });
+
+async function doLogin() {
+  const agency = document.getElementById('agencyInput').value.trim();
+  const pin = document.getElementById('pinInput').value.trim();
+  const errorEl = document.getElementById('login-error');
+  errorEl.classList.add('hidden');
+
+  if (!agency || !pin) {
+    errorEl.textContent = 'Inserisci nome agenzia e PIN';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const loginResp = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agency, pin })
+    });
+    
+    if (!loginResp.ok) {
+      const err = await loginResp.json();
+      errorEl.textContent = err.error || 'Accesso negato';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+
+    currentAgency = agency;
+    currentPin = pin;
+
+    // Carica POS e dati
+    const [posResp, dataResp] = await Promise.all([
+      fetch(`/api/pos/${encodeURIComponent(agency)}?pin=${encodeURIComponent(pin)}`),
+      fetch(`/api/data/${encodeURIComponent(agency)}?pin=${encodeURIComponent(pin)}`)
+    ]);
+
+    if (!posResp.ok || !dataResp.ok) throw new Error('Errore caricamento dati');
+
+    posList = await posResp.json();
+    posData = await dataResp.json();
+
+    document.getElementById('login-section').classList.add('hidden');
+    document.getElementById('main-content').classList.remove('hidden');
+    document.getElementById('currentAgencyName').textContent = agency;
+
+    renderTable();
+    updateSummary();
+  } catch (e) {
+    console.error(e);
+    errorEl.textContent = 'Errore di connessione';
+    errorEl.classList.remove('hidden');
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentAgency = null;
+  currentPin = '';
+  posList = [];
+  posData = {};
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('login-section').classList.remove('hidden');
+  document.getElementById('agencyInput').value = '';
+  document.getElementById('pinInput').value = '';
+});
+
+function renderTable() {
+  const tbody = document.getElementById('posTableBody');
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = posList.filter(p => {
+    if (!search) return true;
+    return (p.name + p.code + p.localita + p.provincia + p.regione).toLowerCase().includes(search);
+  });
+
+  tbody.innerHTML = '';
+  filtered.forEach(pos => {
+    const data = posData[pos.code] || {};
+    const ganciCalc = (parseFloat(data.ganci_cl) || 0) + (parseFloat(data.ganci_comp) || 0);
+    const metriCalc = (parseFloat(data.metri_cl) || 0) + (parseFloat(data.metri_comp) || 0);
+    const ganciAtt = parseFloat(data.ganci_attuali);
+    const metriAtt = parseFloat(data.metri_attuali);
+    const ganciWarn = !isNaN(ganciAtt) && ganciAtt !== ganciCalc;
+    const metriWarn = !isNaN(metriAtt) && Math.abs(metriAtt - metriCalc) > 0.01;
+    const hasWarn = ganciWarn || metriWarn;
+
+    const tr = document.createElement('tr');
+    tr.className = hasWarn ? 'warning' : (ganciCalc > 0 || metriCalc > 0 ? 'match' : '');
+    tr.innerHTML = `
+      <td class="px-3 py-2 font-mono text-xs">${pos.code}</td>
+      <td class="px-3 py-2 max-w-xs truncate" title="${pos.name}">${pos.name}</td>
+      <td class="px-3 py-2">${pos.localita}<br><span class="text-xs text-gray-500">${pos.provincia}</span></td>
+      <td class="px-2 py-1"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_cl" value="${data.ganci_cl || ''}"></td>
+      <td class="px-2 py-1"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_comp" value="${data.ganci_comp || ''}"></td>
+      <td class="px-3 py-2 text-center font-semibold">${ganciCalc || '-'}</td>
+      <td class="px-2 py-1"><input type="number" min="0" step="1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="ganci_attuali" value="${data.ganci_attuali || ''}"></td>
+      <td class="px-2 py-1"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_cl" value="${data.metri_cl || ''}"></td>
+      <td class="px-2 py-1"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_comp" value="${data.metri_comp || ''}"></td>
+      <td class="px-3 py-2 text-center font-semibold">${metriCalc ? metriCalc.toFixed(1) : '-'}</td>
+      <td class="px-2 py-1"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_attuali" value="${data.metri_attuali || ''}"></td>
+      <td class="px-3 py-2 text-center">
+        ${hasWarn ? '<i class="fas fa-exclamation-triangle text-yellow-600" title="Totale diverso dalla situazione attuale"></i>' : (ganciCalc > 0 || metriCalc > 0 ? '<i class="fas fa-check text-green-600"></i>' : '')}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('input').forEach(input => {
+    input.addEventListener('change', onInputChange);
+    input.addEventListener('input', onInputChange);
+  });
+}
+
+function onInputChange(e) {
+  const code = e.target.dataset.code;
+  const field = e.target.dataset.field;
+  const value = e.target.value;
+
+  if (!posData[code]) posData[code] = {};
+  posData[code][field] = value === '' ? null : parseFloat(value);
+
+  clearTimeout(saveTimeout);
+  document.getElementById('saveStatus').textContent = 'Salvataggio...';
+  document.getElementById('saveStatus').className = 'ml-3 text-xs text-yellow-600';
+  
+  saveTimeout = setTimeout(() => saveData(code), 600);
+  renderTable();
+  updateSummary();
+}
+
+async function saveData(changedCode) {
+  try {
+    const toSave = {};
+    toSave[changedCode] = posData[changedCode];
+    
+    const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: currentPin, data: toSave })
+    });
+    
+    if (resp.ok) {
+      document.getElementById('saveStatus').textContent = 'Salvato ✓';
+      document.getElementById('saveStatus').className = 'ml-3 text-xs text-green-600';
+      setTimeout(() => { document.getElementById('saveStatus').textContent = ''; }, 2000);
+    } else {
+      throw new Error('Save failed');
+    }
+  } catch (e) {
+    console.error(e);
+    document.getElementById('saveStatus').textContent = 'Errore salvataggio';
+    document.getElementById('saveStatus').className = 'ml-3 text-xs text-red-600';
+  }
+}
+
+function updateSummary() {
+  let totGanciCL = 0, totGanciComp = 0, totMetriCL = 0;
+  let filled = 0;
+  posList.forEach(pos => {
+    const d = posData[pos.code] || {};
+    totGanciCL += parseFloat(d.ganci_cl) || 0;
+    totGanciComp += parseFloat(d.ganci_comp) || 0;
+    totMetriCL += parseFloat(d.metri_cl) || 0;
+    if (d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp) filled++;
+  });
+  document.getElementById('summary-pos').textContent = `${posList.length} (${filled} mappati)`;
+  document.getElementById('summary-ganci-cl').textContent = totGanciCL;
+  document.getElementById('summary-ganci-comp').textContent = totGanciComp;
+  document.getElementById('summary-metri-cl').textContent = totMetriCL.toFixed(1);
+}
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  if (!currentAgency) return;
+  const resp = await fetch(`/api/data/${encodeURIComponent(currentAgency)}?pin=${encodeURIComponent(currentPin)}`);
+  if (resp.ok) {
+    posData = await resp.json();
+    renderTable();
+    updateSummary();
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  let csv = 'Codice,Destinatario,Localita,Provincia,Regione,Ganci_CL,Ganci_Comp,Tot_Ganci_Calc,Ganci_Attuali,Metri_CL,Metri_Comp,Tot_Metri_Calc,Metri_Attuali,Warning\n';
+  posList.forEach(pos => {
+    const d = posData[pos.code] || {};
+    const gC = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
+    const mC = (parseFloat(d.metri_cl)||0) + (parseFloat(d.metri_comp)||0);
+    const gA = parseFloat(d.ganci_attuali);
+    const mA = parseFloat(d.metri_attuali);
+    const warn = (!isNaN(gA) && gA !== gC) || (!isNaN(mA) && Math.abs(mA - mC) > 0.01) ? 'SI' : 'NO';
+    csv += `"${pos.code}","${(pos.name||'').replace(/"/g,'""')}","${pos.localita}","${pos.provincia}","${pos.regione}",${d.ganci_cl||''},${d.ganci_comp||''},${gC||''},${d.ganci_attuali||''},${d.metri_cl||''},${d.metri_comp||''},${mC ? mC.toFixed(1) : ''},${d.metri_attuali||''},${warn}\n`;
+  });
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mappatura_${currentAgency.replace(/[^a-z0-9]/gi,'_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+init();
+</script>
+</body>
+</html>
