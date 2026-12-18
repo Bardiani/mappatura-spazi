@@ -35,6 +35,10 @@ def init_db():
             metri_comp REAL DEFAULT 0,
             ganci_attuali REAL,
             metri_attuali REAL,
+            prev_ganci_cl REAL,
+            prev_ganci_comp REAL,
+            prev_metri_cl REAL,
+            prev_metri_comp REAL,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (agency, pos_code)
         )
@@ -128,6 +132,10 @@ def api_get_data(agency):
             'metri_comp': row['metri_comp'],
             'ganci_attuali': row['ganci_attuali'],
             'metri_attuali': row['metri_attuali'],
+            'prev_ganci_cl': row['prev_ganci_cl'],
+            'prev_ganci_comp': row['prev_ganci_comp'],
+            'prev_metri_cl': row['prev_metri_cl'],
+            'prev_metri_comp': row['prev_metri_comp'],
             'updated_at': row['updated_at'],
         }
     return jsonify(data)
@@ -146,10 +154,21 @@ def api_save_data(agency):
     
     conn = get_db()
     for pos_code, values in updates.items():
+        # First get current to set as previous if changing
+        cur = conn.execute('SELECT ganci_cl, ganci_comp, metri_cl, metri_comp FROM mapping WHERE agency=? AND pos_code=?', (agency, pos_code)).fetchone()
+        prev_gcl = prev_gc = prev_mcl = prev_mc = None
+        if cur:
+            prev_gcl, prev_gc, prev_mcl, prev_mc = cur['ganci_cl'], cur['ganci_comp'], cur['metri_cl'], cur['metri_comp']
+
         conn.execute('''
-            INSERT INTO mapping (agency, pos_code, ganci_cl, ganci_comp, metri_cl, metri_comp, ganci_attuali, metri_attuali, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            INSERT INTO mapping (agency, pos_code, ganci_cl, ganci_comp, metri_cl, metri_comp, ganci_attuali, metri_attuali, 
+                                 prev_ganci_cl, prev_ganci_comp, prev_metri_cl, prev_metri_comp, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             ON CONFLICT(agency, pos_code) DO UPDATE SET
+                prev_ganci_cl = mapping.ganci_cl,
+                prev_ganci_comp = mapping.ganci_comp,
+                prev_metri_cl = mapping.metri_cl,
+                prev_metri_comp = mapping.metri_comp,
                 ganci_cl = excluded.ganci_cl,
                 ganci_comp = excluded.ganci_comp,
                 metri_cl = excluded.metri_cl,
@@ -165,6 +184,7 @@ def api_save_data(agency):
             values.get('metri_comp') or 0,
             values.get('ganci_attuali'),
             values.get('metri_attuali'),
+            prev_gcl, prev_gc, prev_mcl, prev_mc
         ))
     conn.commit()
     conn.close()
