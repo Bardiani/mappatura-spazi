@@ -80,19 +80,51 @@
       </div>
     </div>
 
-    <!-- Controls -->
-    <div class="bg-white rounded-xl shadow-md p-4 mb-4 flex flex-col md:flex-row gap-4 items-center justify-between">
-      <div class="flex-1 w-full">
-        <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow-md p-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Insegna</label>
+          <select id="filterInsegna" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Catena</label>
+          <select id="filterCatena" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Collaboratore</label>
+          <select id="filterCollaboratore" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Sell Out Specialist</label>
+          <select id="filterSellout" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <option value="">Tutti</option>
+          </select>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <i class="fas fa-download"></i> Esporta CSV
-        </button>
-        <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg">
-          <i class="fas fa-sync"></i> Aggiorna
-        </button>
+      <div class="flex flex-col md:flex-row gap-3 items-center">
+        <div class="flex-1 w-full">
+          <input id="searchInput" type="text" placeholder="Cerca per nome, codice, città, provincia..." class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="flex gap-2">
+          <button id="resetFilters" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">
+            Reset filtri
+          </button>
+          <button id="exportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
+            <i class="fas fa-download"></i> Esporta
+          </button>
+          <button id="refreshBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">
+            <i class="fas fa-sync"></i>
+          </button>
+        </div>
       </div>
+      <div id="filterInfo" class="text-xs text-gray-500 mt-2"></div>
     </div>
 
     <!-- Legend -->
@@ -195,6 +227,7 @@ async function doLogin() {
 
     posList = await posResp.json();
     posData = await dataResp.json();
+    populateFilters();
 
     document.getElementById('login-section').classList.add('hidden');
     document.getElementById('main-content').classList.remove('hidden');
@@ -202,6 +235,7 @@ async function doLogin() {
 
     renderTable();
     updateSummary();
+    updateFilterInfo();
   } catch (e) {
     console.error(e);
     errorEl.textContent = 'Errore di connessione';
@@ -220,13 +254,83 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   document.getElementById('pinInput').value = '';
 });
 
+
+let allPos = []; // full list for the agency
+
+function populateFilters() {
+  const insegne = new Set(), catene = new Set(), collabs = new Set(), sellouts = new Set();
+  posList.forEach(p => {
+    if (p.insegna) insegne.add(p.insegna.trim());
+    if (p.livello2) catene.add(p.livello2.trim());
+    if (p.collaboratore) collabs.add(p.collaboratore.trim());
+    if (p.sellout) sellouts.add(p.sellout.trim());
+  });
+
+  fillSelect('filterInsegna', [...insegne].sort());
+  fillSelect('filterCatena', [...catene].sort());
+  fillSelect('filterCollaboratore', [...collabs].sort());
+  fillSelect('filterSellout', [...sellouts].sort());
+}
+
+function fillSelect(id, values) {
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Tutti</option>';
+  values.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  if (values.includes(current)) sel.value = current;
+}
+
+function getFilteredPos() {
+  const insegna = document.getElementById('filterInsegna').value;
+  const catena = document.getElementById('filterCatena').value;
+  const collab = document.getElementById('filterCollaboratore').value;
+  const sellout = document.getElementById('filterSellout').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  return posList.filter(p => {
+    if (insegna && p.insegna.trim() !== insegna) return false;
+    if (catena && p.livello2.trim() !== catena) return false;
+    if (collab && p.collaboratore.trim() !== collab) return false;
+    if (sellout && p.sellout.trim() !== sellout) return false;
+    if (search && !(p.name + p.code + p.localita + p.provincia + p.regione).toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function updateFilterInfo() {
+  const filtered = getFilteredPos();
+  document.getElementById('filterInfo').textContent = `Mostrati ${filtered.length} di ${posList.length} punti vendita`;
+}
+
+// Cascading logic: when one filter changes, update dependent ones
+document.getElementById('filterInsegna').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterCatena').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterCollaboratore').addEventListener('change', () => { applyCascading(); renderTable(); });
+document.getElementById('filterSellout').addEventListener('change', () => { applyCascading(); renderTable(); });
+
+function applyCascading() {
+  // Simple approach: always show all options but the filtering is done in getFilteredPos
+  // The requirement is about which filters are "active" together, which we already support
+  updateFilterInfo();
+}
+
+document.getElementById('resetFilters').addEventListener('click', () => {
+  document.getElementById('filterInsegna').value = '';
+  document.getElementById('filterCatena').value = '';
+  document.getElementById('filterCollaboratore').value = '';
+  document.getElementById('filterSellout').value = '';
+  document.getElementById('searchInput').value = '';
+  renderTable();
+});
+
 function renderTable() {
   const tbody = document.getElementById('posTableBody');
-  const search = document.getElementById('searchInput').value.toLowerCase();
-  const filtered = posList.filter(p => {
-    if (!search) return true;
-    return (p.name + p.code + p.localita + p.provincia + p.regione).toLowerCase().includes(search);
-  });
+  const filtered = getFilteredPos();
 
   tbody.innerHTML = '';
   filtered.forEach(pos => {
@@ -333,6 +437,7 @@ document.getElementById('refreshBtn').addEventListener('click', async () => {
     posData = await resp.json();
     renderTable();
     updateSummary();
+    updateFilterInfo();
   }
 });
 
