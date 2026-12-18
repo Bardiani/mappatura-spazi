@@ -497,12 +497,13 @@ function updateDashboard() {
   const progress = {};
   posList.forEach(p => {
     const ins = (p.insegna || 'N/D').trim();
-    if (!progress[ins]) progress[ins] = { total: 0, rilevati: 0, last: null };
+    if (!progress[ins]) progress[ins] = { total: 0, rilevati: 0, last: null, mapCount: 0 };
     progress[ins].total++;
     const d = posData[p.code] || {};
     const hasData = d.ganci_cl || d.ganci_comp || d.metri_cl || d.metri_comp;
     if (hasData) {
       progress[ins].rilevati++;
+      progress[ins].mapCount += (d.mapping_count || 0);
       if (d.updated_at && (!progress[ins].last || d.updated_at > progress[ins].last)) {
         progress[ins].last = d.updated_at;
       }
@@ -515,13 +516,14 @@ function updateDashboard() {
     const daRilevare = stats.total - stats.rilevati;
     const perc = stats.total ? Math.round(stats.rilevati / stats.total * 100) : 0;
     const last = stats.last ? new Date(stats.last).toLocaleString('it-IT') : '-';
+    const nMap = stats.mapCount || 0;
     progBody.innerHTML += `<tr class="border-t">
       <td class="px-3 py-1">${ins}</td>
       <td class="px-3 py-1 text-center">${stats.total}</td>
       <td class="px-3 py-1 text-center text-green-700 font-medium">${stats.rilevati}</td>
       <td class="px-3 py-1 text-center text-orange-600">${daRilevare}</td>
       <td class="px-3 py-1 text-center">${perc}%</td>
-      <td class="px-3 py-1 text-center text-xs">${last}</td>
+      <td class="px-3 py-1 text-center text-xs">${last} (${nMap})</td>
     </tr>`;
   });
 
@@ -746,7 +748,7 @@ document.getElementById('refreshBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('exportBtn').addEventListener('click', () => {
-  let csv = 'Codice,Destinatario,Localita,Provincia,Regione,Ganci_CL,Ganci_Comp,Tot_Ganci_Calc,Ganci_Attuali,Metri_CL,Metri_Comp,Tot_Metri_Calc,Metri_Attuali,Warning\n';
+  let csv = 'Codice,Destinatario,Localita,Provincia,Regione,Ganci_CL,Ganci_Comp,Tot_Ganci_Calc,Delta_Ganci,Ganci_Attuali,Metri_CL,Metri_Comp,Tot_Metri_Calc,Delta_Metri,Metri_Attuali,Warning,Data_Ultima_Mappatura,Nro_Mappature\n';
   posList.forEach(pos => {
     const d = posData[pos.code] || {};
     const gC = (parseFloat(d.ganci_cl)||0) + (parseFloat(d.ganci_comp)||0);
@@ -754,7 +756,9 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     const gA = parseFloat(d.ganci_attuali);
     const mA = parseFloat(d.metri_attuali);
     const warn = (!isNaN(gA) && gA !== gC) || (!isNaN(mA) && Math.abs(mA - mC) > 0.01) ? 'SI' : 'NO';
-    csv += `"${pos.code}","${(pos.name||'').replace(/"/g,'""')}","${pos.localita}","${pos.provincia}","${pos.regione}",${d.ganci_cl||''},${d.ganci_comp||''},${gC||''},${d.ganci_attuali||''},${d.metri_cl||''},${d.metri_comp||''},${mC ? mC.toFixed(1) : ''},${d.metri_attuali||''},${warn}\n`;
+    const lastDate = d.updated_at ? new Date(d.updated_at).toLocaleString('it-IT') : '';
+    const nMap = d.mapping_count || 0;
+    csv += `"${pos.code}","${(pos.name||'').replace(/"/g,'""')}","${pos.localita}","${pos.provincia}","${pos.regione}",${d.ganci_cl||''},${d.ganci_comp||''},${gC||''},${deltaGanci||''},${d.ganci_attuali||''},${d.metri_cl||''},${d.metri_comp||''},${mC ? mC.toFixed(1) : ''},${deltaMetri||''},${d.metri_attuali||''},${warn},"${lastDate}",${nMap}\n`;
   });
   const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
   const url = URL.createObjectURL(blob);
