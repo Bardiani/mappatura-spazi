@@ -159,6 +159,7 @@
                 <th class="px-3 py-3 text-center font-semibold text-gray-700">Tot. Metri<br><span class="text-xs font-normal">(calc.)</span></th>
                 <th class="px-3 py-3 text-center font-semibold text-gray-700">Δ% Metri</th>
                 <th class="px-3 py-3 text-center font-semibold text-gray-700">Metri Attuali</th>
+                <th class="px-3 py-3 text-center font-semibold text-gray-700">N. Rilev.</th>
                 <th class="px-3 py-3 text-center font-semibold text-gray-700">Check</th>
               </tr>
             </thead>
@@ -679,6 +680,7 @@ function renderTable() {
       <td class="px-3 py-2 text-center font-semibold">${metriCalc ? metriCalc.toFixed(1) : '-'}</td>
       <td class="px-3 py-2 text-center text-xs ${deltaMetri > 0 ? 'text-green-600' : deltaMetri < 0 ? 'text-red-600' : ''}">${prevMetri ? (deltaMetri > 0 ? '+' : '') + deltaMetri + '%' : '-'}</td>
       <td class="px-2 py-1"><input type="number" min="0" step="0.1" class="w-20 border rounded px-2 py-1 text-center" data-code="${pos.code}" data-field="metri_attuali" value="${data.metri_attuali || ''}"></td>
+      <td class="px-3 py-2 text-center font-medium">${data.mapping_count || 0}</td>
       <td class="px-3 py-2 text-center">
         ${hasWarn ? '<i class="fas fa-exclamation-triangle text-yellow-600" title="Totale diverso dalla situazione attuale"></i>' : ''}
         ${modified ? '<i class="fas fa-exclamation-circle text-amber-600 ml-1" title="Modificato rispetto alla visita precedente - verificare"></i>' : (ganciCalc > 0 || metriCalc > 0 ? '<i class="fas fa-check text-green-600"></i>' : '')}
